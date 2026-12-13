@@ -146,6 +146,15 @@ def build_parser():
     p.add_argument("zone")
     p.set_defaults(func=cmd_transitions)
 
+    raw_parse_args = parser.parse_args
+    def parse_args(args=None, namespace=None):
+        ns = raw_parse_args(args, namespace)
+        if ns.command == "schedule" and ns.days < 1:
+            parser.error("argument --days: must be at least 1")
+        if ns.command == "transitions" and (ns.year < 1 or ns.year > 9999):
+            parser.error("argument year: must be between 1 and 9999")
+        return ns
+    parser.parse_args = parse_args
     return parser
 
 
